@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+/* Barvy a prvky podle prototypu V6 (hasičská červená #CC2222). */
+@theme {
+  --color-hasic: #cc2222;
+  --color-hasic-dark: #8b1111;
+  --color-hasic-light: #fdecea;
+  --color-zluta: #ffe066;
+  --color-papir: #f5f4f0;
+  --color-text-sec: #5f5e5a;
+  --color-text-hint: #888780;
+  --color-ok: #3b6d11;
+  --color-ok-light: #eaf3de;
+  --color-warn: #ba7517;
+  --color-warn-light: #faeeda;
+  --color-info: #185fa5;
+  --color-info-light: #e6f1fb;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.card {
+  @apply mb-4 rounded-xl border border-black/10 bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)] sm:p-[18px];
+}
+.card-title {
+  @apply mb-3.5 text-[11px] font-semibold tracking-[0.7px] text-text-hint uppercase;
+}
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-hasic px-5 py-2.5 text-[13px] font-medium text-white shadow-[0_2px_5px_rgba(204,34,34,0.3)] hover:opacity-90 disabled:opacity-50;
+}
+.btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-hasic bg-transparent px-5 py-2.5 text-[13px] font-medium text-hasic hover:bg-hasic-light;
+}
+.back-link {
+  @apply mb-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-hasic hover:opacity-70;
+}
+.field {
+  @apply mb-3.5 block;
+}
+.field > span {
+  @apply mb-1 block text-xs font-medium text-text-sec;
+}
+.input {
+  @apply w-full rounded-lg border border-black/20 bg-white px-3 py-2 text-[13px] outline-none focus:border-hasic;
+}
+textarea.input {
+  @apply min-h-20;
+}
+.row {
+  @apply flex items-center gap-3 border-b border-black/10 px-1 py-2.5 last:border-b-0;
+}
+a.row,
+button.row {
+  @apply w-full rounded-md text-left hover:bg-papir;
+}
+.semafor {
+  @apply h-2.5 w-2.5 shrink-0 rounded-full;
+}
+.semafor-ok {
+  @apply bg-[#639922];
+}
+.semafor-warn {
+  @apply bg-[#ef9f27];
+}
+.semafor-danger {
+  @apply bg-[#e24b4a];
+}
+.tag {
+  @apply rounded-full px-2.5 py-0.5 text-[10px] font-medium whitespace-nowrap;
+}
+.tag-ok {
+  @apply bg-ok-light text-ok;
+}
+.tag-warn {
+  @apply bg-warn-light text-warn;
+}
+.tag-danger {
+  @apply bg-hasic-light text-hasic-dark;
+}
+.tag-info {
+  @apply bg-info-light text-info;
+}
+.flash {
+  @apply mb-4 rounded-lg bg-ok-light px-4 py-3.5 text-[13px] font-medium text-ok;
+}
+.photo-thumb {
+  @apply flex h-20 items-center justify-center overflow-hidden rounded-lg border border-black/10 bg-[#f0ede8] text-3xl;
+}
