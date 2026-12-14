@@ -36,13 +36,14 @@ export default async function PozvankyPage({ searchParams }: { searchParams: Pro
     .where(and(ne(invitations.sborId, sbor.id), or(isNull(invitations.targetSborId), eq(invitations.targetSborId, sbor.id))))
     .orderBy(asc(invitations.date));
 
-  // Naše: kdo potvrdil nebo se omluvil.
+  // Naše: kdo potvrdil nebo se omluvil. Vnější sloupce v poddotazech píšeme s tabulkou výslovně
+  // (Drizzle by u dotazu nad jednou tabulkou vypsal jen "id" a to by patřilo tabulce z poddotazu).
   const ours = await db()
     .select({
       inv: invitations,
-      target: sql<string | null>`(SELECT name FROM sbory t WHERE t.id = ${invitations.targetSborId})`,
+      target: sql<string | null>`(SELECT name FROM sbory t WHERE t.id = invitations.target_sbor_id)`,
       answers: sql<string | null>`(SELECT string_agg(s.name || CASE r.response WHEN 'ucast' THEN ' ✓' ELSE ' ✗' END, ', ')
-        FROM invitation_responses r JOIN sbory s ON s.id = r.sbor_id WHERE r.invitation_id = ${invitations.id})`,
+        FROM invitation_responses r JOIN sbory s ON s.id = r.sbor_id WHERE r.invitation_id = invitations.id)`,
     })
     .from(invitations)
     .where(eq(invitations.sborId, sbor.id))

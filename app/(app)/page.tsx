@@ -18,8 +18,8 @@ export default async function NastenkaPage() {
   const rows = await db()
     .select({
       post: posts,
-      count: sql<number>`(SELECT count(*)::int FROM post_attendance a WHERE a.post_id = ${posts.id})`,
-      mine: sql<boolean>`EXISTS (SELECT 1 FROM post_attendance a WHERE a.post_id = ${posts.id} AND a.member_id = ${member.id})`,
+      count: sql<number>`(SELECT count(*)::int FROM post_attendance a WHERE a.post_id = posts.id)`,
+      mine: sql<boolean>`EXISTS (SELECT 1 FROM post_attendance a WHERE a.post_id = posts.id AND a.member_id = ${member.id})`,
     })
     .from(posts)
     .where(eq(posts.sborId, sbor.id))
