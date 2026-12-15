@@ -62,7 +62,12 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
           <h2 id="demo-title" className="mb-1 text-lg font-bold">
             Vyzkoušet demo
           </h2>
-          <p className="mb-3 text-[13px] text-text-sec">Jedním klikem, bez registrace. Všechna data jsou vymyšlená.</p>
+          <p className="mb-3 text-[13px] text-text-sec">
+            Jedním klikem, bez registrace. Co demo umí a jak ho předvést:{" "}
+            <Link href="/o-demu" className="font-semibold text-hasic underline">
+              O tomto demu
+            </Link>
+          </p>
           <div className="grid gap-2">
             {DEMO_ACCOUNTS.map((account) => (
               <button

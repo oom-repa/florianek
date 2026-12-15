@@ -94,6 +94,9 @@ export function Shell({ sborName, userName, children }: { sborName: string; user
           })}
         </div>
         <div className="px-4 pt-2.5 pb-6 text-center text-[10px] text-white/50">
+          <Link href="/o-demu" className="mb-1 block text-xs text-white/80 underline hover:text-white">
+            O tomto demu
+          </Link>
           <button onClick={signOut} className="mb-2 text-xs text-white/80 underline hover:text-white">
             Odhlásit
           </button>
