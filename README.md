@@ -9,8 +9,8 @@ Webová aplikace pro sbory dobrovolných hasičů (SDH): členové, technika se 
 - Každý uživatel patří do jednoho sboru. Po registraci sbor **založí** (stane se velitelem) nebo se **připojí kódem sboru** (kód je v sekci Členové). Upravovat data sboru smí každý jeho člen; funkce je jen popisek.
 - Interní moduly (Členové, Technika, Pokladna, Mentor) a Nástěnka, Soutěže, Kronika vidí jen členové sboru. Pozvánky a bazar jsou sdílené mezi všemi sbory.
 - Semafor techniky (prošlé = Nutná akce!, do 60 dní = Pozor) a stavy úkolů Mentoru (do 7 dní Urgentní, do 30 dní Brzy) se počítají z termínů (`lib/sdh.ts`).
-- Ukázková data: nově založený sbor se při prvním otevření naplní fiktivními členy, technikou, pokladnou, úkoly, nástěnkou, soutěžemi a kronikou (`lib/demo-data.ts`); sdílené inzeráty a pozvánky tří fiktivních sborů jsou v `seed.sql`.
-- Přihlášení `demo` / `demo` se na serveru mapuje na demo účet `demo@example.com`; jeho heslo je jen v env `DEMO_PASSWORD`.
+- Ukázková data: nově založený sbor se při prvním otevření naplní fiktivními členy, technikou, pokladnou, úkoly, nástěnkou, soutěžemi a kronikou (`lib/demo-data.ts`); sdílené inzeráty a pozvánky tří fiktivních sborů jsou v `lib/demo-shared-seed.ts`.
+- Demo účty: na přihlašovací stránce tlačítka „Vyzkoušet jako …“ pro velitele, hospodáře a řadového hasiče (jména `velitel Jaroslav`, `hospodář Pavel`, `hasič Petr`, heslo `demo`; staré `demo` vede na velitele). Server je přeloží na účty `demo-*@example.com` s heslem z env `DEMO_PASSWORD`, chybějící účet sám založí a připojí ho k členovi demo sboru „SDH Lhota pod Lesem“, který se založí s ukázkovými daty (`lib/demo-account.ts`, `lib/demo-data.ts`). Funguje i na preview, pokud tam je `DEMO_PASSWORD` a adresa je v Neon Auth mezi trusted domains.
 
 ## Struktura
 
@@ -19,7 +19,7 @@ Webová aplikace pro sbory dobrovolných hasičů (SDH): členové, technika se 
 - `lib/sdh.ts` – čisté funkce (semafory, stavy, formuláře Mentoru), `lib/storage.ts` – presigned URL do Object Storage
 - `app/api/auth/[...path]` + `lib/allowed-emails.ts` – registrace jen pro e-maily nebo domény z env `ALLOWED_EMAILS`; skutečnou kontrolu dělá webhook Neon Auth `user.before_create` (`app/api/neon-auth-webhook`, URL `https://<adresa appky>/api/neon-auth-webhook`)
 - Zpětná vazba (společná část šablony): `components/feedback.tsx`, `lib/feedback.ts`, tabulka `feedback`
-- `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); `seed.sql` + `npm run db:seed`
+- `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); `lib/demo-shared-seed.ts` + `npm run db:seed`
 - `tests/*.test.ts` – `node --test`
 
 ## Spuštění

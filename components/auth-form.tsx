@@ -3,10 +3,30 @@
 import Link from "next/link";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD_INPUT, type DemoAccount } from "@/lib/demo-account";
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+
+  function errorText(e: unknown) {
+    const message = (e as { message?: string } | null)?.message ?? "";
+    return message === "Invalid email or password" ? "Špatný e-mail nebo heslo" : message || "Nepovedlo se";
+  }
+
+  // „Vyzkoušet jako …“: přihlásí demo účet role jedním klikem (heslo „demo“ přeloží server).
+  async function tryAs(account: DemoAccount) {
+    setPending(true);
+    setError("");
+    try {
+      const { error } = await authClient.signIn.email({ email: account.login, password: DEMO_PASSWORD_INPUT });
+      if (error) throw error;
+      window.location.replace(account.home);
+    } catch (e) {
+      setError(errorText(e));
+      setPending(false);
+    }
+  }
 
   // onSubmit místo `action`: React po akci formulář vyprázdní a po špatném hesle by zmizel i e-mail.
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -26,8 +46,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       // Po registraci si uživatel založí sbor nebo se připojí kódem (/vitejte).
       window.location.replace(mode === "sign-up" ? "/vitejte" : "/");
     } catch (e) {
-      const message = (e as { message?: string } | null)?.message ?? "";
-      setError(message === "Invalid email or password" ? "Špatný e-mail nebo heslo" : message || "Nepovedlo se");
+      setError(errorText(e));
       setPending(false);
     }
   }
@@ -38,6 +57,28 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         <div className="text-3xl font-extrabold">🔥 Floriánek</div>
         <div className="mt-1 text-sm font-semibold text-zluta">Aplikace pro sbory dobrovolných hasičů</div>
       </div>
+      {mode === "sign-in" && (
+        <section aria-labelledby="demo-title" className="card mb-4 w-full max-w-sm">
+          <h2 id="demo-title" className="mb-1 text-lg font-bold">
+            Vyzkoušet demo
+          </h2>
+          <p className="mb-3 text-[13px] text-text-sec">Jedním klikem, bez registrace. Všechna data jsou vymyšlená.</p>
+          <div className="grid gap-2">
+            {DEMO_ACCOUNTS.map((account) => (
+              <button
+                key={account.key}
+                type="button"
+                disabled={pending}
+                onClick={() => tryAs(account)}
+                className="rounded-lg border-2 border-hasic/20 px-3 py-2 text-left hover:border-hasic disabled:opacity-60"
+              >
+                <span className="block font-semibold text-hasic">Vyzkoušet jako {account.login}</span>
+                <span className="block text-[13px] text-text-sec">{account.description}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
       <form onSubmit={submit} className="card w-full max-w-sm">
         <h1 className="mb-4 text-xl font-bold">{mode === "sign-up" ? "Registrace" : "Přihlášení"}</h1>
         {mode === "sign-up" && (
@@ -47,8 +88,8 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
           </label>
         )}
         <label className="field">
-          <span>E-mail</span>
-          {/* Při přihlášení type="text", aby prošlo i jméno „demo“ (na demo účet ho přeloží server). */}
+          <span>{mode === "sign-up" ? "E-mail" : "E-mail nebo demo jméno"}</span>
+          {/* Při přihlášení type="text", aby prošlo i demo jméno (na demo účet ho přeloží server). */}
           <input
             name="email"
             type={mode === "sign-up" ? "email" : "text"}
@@ -70,7 +111,9 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
             className="input"
           />
         </label>
-        {mode === "sign-in" && <p className="mb-3 text-sm text-text-hint">Vyzkoušení: jméno demo, heslo demo</p>}
+        {mode === "sign-in" && (
+          <p className="mb-3 text-sm text-text-hint">Demo jméno, např. „{DEMO_ACCOUNTS[0].login}“, heslo „{DEMO_PASSWORD_INPUT}“.</p>
+        )}
         {error && (
           <p className="mb-3 text-sm font-medium text-hasic-dark" role="alert">
             {error}
