@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { regenerateDemoData } from "@/lib/demo-data";
 import { requireMember } from "@/lib/membership";
 import {
   chronicle,
@@ -292,4 +293,13 @@ export async function updateCard(form: FormData) {
     })
     .where(eq(members.id, member.id));
   revalidatePath("/prukazka");
+}
+
+// ── Demo ──
+
+/** „Přegenerovat demo data“ (stránka O tomto demu): výchozí sada demo sboru a fiktivních sborů znovu. */
+export async function regenerateDemo() {
+  await requireUser();
+  await regenerateDemoData();
+  redirect("/?pregenerovano=1");
 }

@@ -1,13 +1,13 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { DEMO_ACCOUNTS, demoAccountByEmail } from "@/lib/demo-account";
-import { SHARED_SEED_SQL } from "@/lib/demo-shared-seed";
+import { SHARED_SEED_SBOR_IDS, SHARED_SEED_SQL } from "@/lib/demo-shared-seed";
 
 // Ukázková data. Data jsou relativní k dnešku, ať semafory a stavy úkolů dávají smysl kdykoli.
 // 1) Kdo založí vlastní sbor, dostane ho po prvním otevření naplněný (ensureDemoData).
 //    Idempotentní: zámek na sbor + příznak sbory.demo_seeded. Připojení kódem nic nezakládá.
 // 2) Demo sbor pro demo účty (lib/demo-account.ts) se založí sám při prvním demo přihlášení
-//    (ensureDemoMembership).
+//    (ensureDemoMembership) a jde kdykoli přegenerovat (regenerateDemoData).
 
 type Tx = Parameters<Parameters<ReturnType<typeof db>["transaction"]>[0]>[0];
 
@@ -141,4 +141,35 @@ async function ensureDemoSbor(tx: Tx) {
   for (const statement of SHARED_SEED_SQL.split(/;\s*\n/).filter((x) => x.trim())) {
     await tx.execute(sql.raw(statement));
   }
+}
+
+/**
+ * „Přegenerovat demo data“: smaže demo sbor i tři fiktivní sbory se sdílenými inzeráty
+ * a pozvánkami (včetně všeho, co k nim kdo přidal) a založí výchozí sadu znovu.
+ * Demo účty se ke svým členům připojí znovu při dalším načtení stránky.
+ * Vlastní sbory registrovaných uživatelů zůstanou beze změny.
+ */
+export async function regenerateDemoData() {
+  const ids = [DEMO_SBOR_ID, ...SHARED_SEED_SBOR_IDS];
+  const list = sql.join(
+    ids.map((id) => sql`${id}::uuid`),
+    sql`, `,
+  );
+  await db().transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('demo-sbor'))`);
+    const inv = sql`SELECT id FROM invitations WHERE sbor_id IN (${list}) OR target_sbor_id IN (${list})`;
+    const lst = sql`SELECT id FROM listings WHERE sbor_id IN (${list})`;
+    await tx.execute(sql`DELETE FROM invitation_responses WHERE sbor_id IN (${list}) OR invitation_id IN (${inv})`);
+    await tx.execute(sql`DELETE FROM invitations WHERE sbor_id IN (${list}) OR target_sbor_id IN (${list})`);
+    await tx.execute(sql`DELETE FROM listing_replies WHERE sbor_id IN (${list}) OR listing_id IN (${lst})`);
+    await tx.execute(sql`DELETE FROM listings WHERE sbor_id IN (${list})`);
+    await tx.execute(sql`
+      DELETE FROM post_attendance WHERE post_id IN (SELECT id FROM posts WHERE sbor_id IN (${list}))
+        OR member_id IN (SELECT id FROM members WHERE sbor_id IN (${list}))`);
+    for (const table of ["photos", "posts", "tasks", "transactions", "equipment", "competitions", "chronicle", "members"]) {
+      await tx.execute(sql`DELETE FROM ${sql.identifier(table)} WHERE sbor_id IN (${list})`);
+    }
+    await tx.execute(sql`DELETE FROM sbory WHERE id IN (${list})`);
+    await ensureDemoSbor(tx);
+  });
 }

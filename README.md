@@ -36,6 +36,8 @@ Stejný text je v aplikaci na stránce **O tomto demu** (`/o-demu`, odkaz z při
 4. Pozvánky a Mezisborový bazar: akce a inzeráty ostatních sborů, odpověď na inzerát.
 5. Odhlaste se a přihlaste jako „hasič Petr“ – digitální průkazka s QR kódem a přihlášení na brigádu.
 
+**Přegenerovat demo data:** na stránce O tomto demu (po přihlášení) tlačítko „Přegenerovat demo data“ smaže demo sbor i tři fiktivní sbory se vším, co k nim kdo přidal (i odpovědi a pozvánky jiných sborů, které se jich týkají), a nahraje výchozí sadu znovu s termíny od dneška (`lib/demo-data.ts`, `regenerateDemoData`). Demo účty se ke svým členům připojí znovu samy. Vlastní sbory registrovaných uživatelů zůstanou. Automatické testy (`tests/`) jsou jen čisté funkce bez databáze, demo data nemění.
+
 ## Struktura
 
 - `app/(app)/…` – moduly (každý soubor `page.tsx` = jedna sekce menu), `components/shell.tsx` – menu a horní lišta

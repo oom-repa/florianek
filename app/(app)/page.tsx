@@ -11,7 +11,8 @@ import { formatKc, hasAttendance, POST_KINDS } from "@/lib/sdh";
 const KIND_ICON = { aktualita: "📢", svolani: "🔴", brigada: "🧹", vysledky: "🏅" } as const;
 
 // Nástěnka (výchozí stránka): příspěvky sboru, „Zúčastnit se“ u svolání a brigády, stav pokladny.
-export default async function NastenkaPage() {
+export default async function NastenkaPage({ searchParams }: { searchParams: Promise<{ pregenerovano?: string }> }) {
+  const { pregenerovano } = await searchParams;
   const { user, sbor, member } = await pageMember();
   await ensureDemoData(user.id);
 
@@ -31,6 +32,7 @@ export default async function NastenkaPage() {
 
   return (
     <>
+      {pregenerovano && <div className="flash">✓ Demo data jsou znovu ve výchozím stavu.</div>}
       <Link href="/pokladna" className="card flex items-center justify-between">
         <span className="card-title mb-0">💰 Stav pokladny</span>
         <span className="text-xl font-extrabold">{formatKc(balance)}</span>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RegenerateDemo } from "@/components/regenerate-demo";
 import { currentUser } from "@/lib/auth";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD_INPUT } from "@/lib/demo-account";
 
@@ -93,6 +94,17 @@ export default async function AboutDemoPage() {
             ))}
           </ol>
         </section>
+
+        {user && (
+          <section className="card">
+            <h2 className="card-title">Vrátit demo do výchozího stavu</h2>
+            <p className="mb-3 text-[13px] text-text-sec">
+              Smaže všechno, co se v demo sboru SDH Lhota pod Lesem a u ostatních ukázkových sborů změnilo nebo přidalo, a nahraje
+              výchozí sadu znovu – s termíny počítanými od dneška a demo účty pro všechny role. Vlastní sbory zůstanou beze změny.
+            </p>
+            <RegenerateDemo />
+          </section>
+        )}
 
         <Link href={user ? "/" : "/auth/sign-in"} className="btn-primary text-center">
           {user ? "Zpět do aplikace" : "Na přihlášení"}
