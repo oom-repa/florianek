@@ -1,7 +1,14 @@
--- Fiktivní sdílená data: 3 další sbory s inzeráty v bazaru a pozvánkami (idempotentně).
--- Spouštět ručně: npm run db:seed. Vlastní sbor si uživatel založí v appce.
+// Fiktivní sdílená data: 3 další sbory s inzeráty v bazaru a pozvánkami (idempotentně).
+// Nahrává je `npm run db:seed` (scripts/seed.mjs) i demo sbor při založení a přegenerování (lib/demo-data.ts).
+// Bez importů, ať jde načíst i přímo z Node skriptu.
 
-INSERT INTO sbory (id, name, code, demo_seeded) VALUES
+export const SHARED_SEED_SBOR_IDS = [
+  "00000000-0000-4000-8000-000000000001",
+  "00000000-0000-4000-8000-000000000002",
+  "00000000-0000-4000-8000-000000000003",
+];
+
+export const SHARED_SEED_SQL = `INSERT INTO sbory (id, name, code, demo_seeded) VALUES
   ('00000000-0000-4000-8000-000000000001', 'SDH Horní Ukázkov', 'HUKAZ1', true),
   ('00000000-0000-4000-8000-000000000002', 'SDH Dolní Příkladov', 'DPRIK2', true),
   ('00000000-0000-4000-8000-000000000003', 'SDH Vzorová Lhota', 'VLHOT3', true)
@@ -29,3 +36,4 @@ INSERT INTO invitations (id, sbor_id, title, kind, date, time, place, target_sbo
   ('00000000-0000-4000-8300-000000000002', '00000000-0000-4000-8000-000000000001', 'Okrsková soutěž v požárním útoku', 'Soutěž',
    current_date + 80, '09:00', 'Cvičiště Horní Ukázkov', NULL, 'Soutěž sborů okrsku v požárním útoku, kategorie muži, ženy, mládež.', 'Karel Startér, 777 000 201')
 ON CONFLICT (id) DO NOTHING;
+`;

@@ -17,16 +17,33 @@ export async function POST(request: Request, context: Context) {
       return Response.json({ message: "Registrace je jen pro pozvané" }, { status: 403 });
     }
   }
-  // Přihlášení „demo“ / „demo“ přeložíme na demo účet; jeho heslo je jen v env DEMO_PASSWORD.
+  // Přihlášení demo jménem („velitel Jaroslav“ / „demo“) přeložíme na demo účet; jeho heslo je jen v env DEMO_PASSWORD.
   if (path.join("/").endsWith("sign-in/email")) {
     const body = await request.clone().json().catch(() => ({}));
     const login = resolveDemoLogin(String(body.email ?? ""), String(body.password ?? ""), process.env.DEMO_PASSWORD);
-    if (login.email !== body.email) {
-      const headers = new Headers(request.headers);
-      headers.delete("content-length");
-      const demoRequest = new Request(request.url, { method: "POST", headers, body: JSON.stringify({ ...body, ...login }) });
-      return auth().handler().POST(demoRequest, context);
+    if (login.account) {
+      const signIn = () => forward(request, ["sign-in", "email"], { ...body, email: login.email, password: login.password });
+      const response = await signIn();
+      if (response.ok) return response;
+      // Demo účet ještě neexistuje (nová databáze, preview větev) → založit ho a přihlásit.
+      const signUp = await forward(request, ["sign-up", "email"], {
+        email: login.email,
+        password: login.password,
+        name: login.account.memberName,
+      });
+      if (signUp.ok && signUp.headers.get("set-cookie")) return signUp;
+      return signIn();
     }
   }
   return auth().handler().POST(request, context);
+}
+
+/** Pošle upravený požadavek do Neon Auth se stejnými hlavičkami (origin, cookies) jako původní. */
+function forward(request: Request, path: string[], body: Record<string, unknown>) {
+  const headers = new Headers(request.headers);
+  headers.delete("content-length");
+  const url = new URL(request.url);
+  url.pathname = url.pathname.replace(/[^/]+\/[^/]+$/, path.join("/"));
+  const next = new Request(url, { method: "POST", headers, body: JSON.stringify(body) });
+  return auth().handler().POST(next, { params: Promise.resolve({ path }) });
 }
