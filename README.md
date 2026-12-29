@@ -1,5 +1,7 @@
 # Floriánek
 
+**Běží na:** https://florianek.vercel.app
+
 Webová aplikace pro sbory dobrovolných hasičů (SDH): členové, technika se semaforem STK/revizí, pokladna, Mentor (úkoly vedení s formuláři), nástěnka se svoláním a brigádami, soutěže, kronika s fotkami, mezisborové pozvánky a bazar a digitální průkazka s QR kódem. Podle HTML prototypu V6 (hasičská červená, menu Interní / Externí / Osobní, na mobilu vysouvací).
 
 **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind, Neon Postgres + Drizzle (jen query builder), Neon Auth (Managed Better Auth, e-mail + heslo), Neon Object Storage (fotky). Hosting Vercel (`fra1`).
